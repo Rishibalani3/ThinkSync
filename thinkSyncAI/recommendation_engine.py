@@ -472,4 +472,3 @@ class RecommendationEngine:
             'severity': severity,
             'action': 'block' if confidence >= 0.7 else ('review' if confidence >= 0.4 else 'allow')
         }
-    
