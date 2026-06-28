@@ -213,39 +213,43 @@ class RecommendationEngine:
     # Personalized Feed
     # ---------------------------
     def generate_personalized_feed(self, user_id, user_topics, posts, user_activity=None, limit=50):
-       
+        """
+        Generate a personalized feed for a user.
+
+        NOTE: External API contract must remain the same:
+        - Input shape is controlled by the Flask view
+        - Output is a list of dicts with at least: post_id, score, metrics (optional), reason
+
+        We keep the same core scoring formulas for relevance but improve behaviour in
+        low-data scenarios by falling back to the existing trending scoring logic
+        instead of pure date ordering.
+        """
+
         if not posts:
             return []
-        
+
+        # ---------------------------
+        # Cold start / very low signal users
+        # ---------------------------
         if not user_topics or len(user_topics) == 0:
-            # Fallback: Return recent posts sorted by engagement
+            # Use the same ML-style trending scoring instead of simple date sort.
+            # This reuses calculate_trending_posts so the formula stays consistent.
+            trending = self.calculate_trending_posts(
+                posts_with_metrics=posts,
+                time_window_hours=168,  # Look over roughly a week
+                min_engagement=0,       # Allow low-engagement posts for very new communities
+            )
+
             scored_posts = []
-            now = datetime.now()
-            for post in posts:
-                created_at = post.get('createdAt')
-                if not created_at:
-                    continue
-                if isinstance(created_at, str):
-                    try:
-                        created_at = datetime.fromisoformat(created_at.replace('Z', '+00:00'))
-                    except:
-                        continue
-                
-                age_hours = (now - created_at.replace(tzinfo=None)).total_seconds() / 3600
-                likes = int(post.get('likes_count', 0) or 0)
-                comments = int(post.get('comments_count', 0) or 0)
-                engagement = likes + comments * 1.5
-                
-                # Simple score: engagement with recency decay
-                score = engagement * np.exp(-age_hours / 168)  # Decay over 1 week
-                
+            for item in trending[:limit]:
                 scored_posts.append({
-                    'post_id': post['id'],
-                    'score': score,
-                    'reason': 'Recent popular post'
+                    'post_id': item['post_id'],
+                    'score': item['score'],
+                    'metrics': item.get('metrics', {}),
+                    'reason': 'Popular and engaging post for new users'
                 })
-            
-            return sorted(scored_posts, key=lambda x: x['score'], reverse=True)[:limit]
+
+            return scored_posts
         
         # Build user topic set for fast lookup
         user_topic_ids = {topic['id'] for topic in user_topics}
