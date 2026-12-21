@@ -5,25 +5,93 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/thinksync.jpg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ThinkSync</title>
-  <script>
-    (() => {
-      try {
-        const cached = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (cached === 'dark' || (!cached && prefersDark)) {
-          document.documentElement.classList.add('dark');
-        }
-      } catch (e) { }
-    })();
-  </script>
+  <title>ThinkSync - Coming Soon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      overflow: hidden;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .blob {
+      position: absolute;
+      filter: blur(80px);
+      z-index: -1;
+      opacity: 0.6;
+      border-radius: 50%;
+      animation: float 10s infinite alternate ease-in-out;
+    }
+    .blob-1 {
+      top: -10%;
+      left: -10%;
+      width: 40vw;
+      height: 40vw;
+      background: rgba(56, 189, 248, 0.3);
+    }
+    .blob-2 {
+      bottom: -10%;
+      right: -10%;
+      width: 50vw;
+      height: 50vw;
+      background: rgba(192, 132, 252, 0.2);
+      animation-delay: -5s;
+    }
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(5%, 5%) scale(1.1); }
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+  </style>
 </head>
 
-<body class="dark:bg-gray-900 bg-white">
-  <div id="root"></div>
-  <div id="floating-chat-root"></div>
-  <script type="module" src="/src/main.jsx"></script>
-</body>
+<body class="min-h-screen flex items-center justify-center relative">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
 
+  <main class="glass-card rounded-3xl p-10 md:p-16 max-w-3xl w-full mx-4 text-center z-10 relative overflow-hidden">
+    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-400"></div>
+    
+    <div class="mb-8 flex justify-center">
+      <div class="w-20 h-20 bg-gradient-to-br from-sky-400 to-purple-500 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/30 transform rotate-3 hover:rotate-6 transition-transform duration-300">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+    </div>
+
+    <h1 class="text-5xl md:text-7xl font-extrabold mb-6 tracking-tight">
+      <span class="gradient-text">ThinkSync</span>
+    </h1>
+    
+    <h2 class="text-2xl md:text-3xl font-light text-slate-300 mb-8">
+      We're building something extraordinary.
+    </h2>
+    
+    <p class="text-slate-400 max-w-xl mx-auto mb-10 leading-relaxed text-lg">
+      Our backend systems are currently undergoing major upgrades. 
+      We'll be back soon with a revolutionary new experience.
+    </p>
+
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+      <div class="px-8 py-3 rounded-full bg-white/5 border border-white/10 text-sm font-medium tracking-wide text-slate-300 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        Systems Offline
+      </div>
+    </div>
+  </main>
+</body>
 
 </html>
